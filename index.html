@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempo Calculator - BPM ↔ Milliseconds</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 3px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f0f6fc;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .calculator-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 0;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #58a6ff;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 700;
+            color: #8b949e;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border: 1px solid #30363d;
+            border-radius: 0;
+            font-size: 16px;
+            width: 120px;
+            text-align: center;
+            background: #21262d;
+            color: #c9d1d9;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.2s;
+        }
+
+        select {
+            width: 200px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #58a6ff;
+            background: #0d1117;
+        }
+
+        .convert-btn {
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 12px 24px;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .convert-btn:hover {
+            background: #58a6ff;
+            color: #0d1117;
+            border-color: #58a6ff;
+        }
+
+        .result {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #7ee787;
+            margin-top: 15px;
+            padding: 15px;
+            background: #0d1117;
+            border: 1px solid #238636;
+            border-radius: 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .note-values {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .note-value {
+            background: #21262d;
+            padding: 15px;
+            border-radius: 0;
+            border: 1px solid #30363d;
+            text-align: center;
+        }
+
+        .note-name {
+            font-weight: 700;
+            color: #f0f6fc;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 0.5px;
+        }
+
+        .note-time {
+            color: #58a6ff;
+            font-size: 1.1em;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .tap-tempo {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .tap-btn {
+            background: #0d1117;
+            color: #f85149;
+            border: 2px solid #f85149;
+            padding: 20px 40px;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 10px;
+            transition: all 0.2s;
+        }
+
+        .tap-btn:hover {
+            background: #f85149;
+            color: #0d1117;
+        }
+
+        .tap-result {
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #c9d1d9;
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            input, select {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tempo Calculator</h1>
+        
+        <!-- BPM to Milliseconds -->
+        <div class="calculator-section">
+            <div class="section-title">BPM → Milliseconds</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="bpm">BPM</label>
+                    <input type="number" id="bpm" value="120" min="1" max="300">
+                </div>
+                <div class="input-field">
+                    <label for="timeSignatureTop">Time Signature</label>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <input type="number" id="timeSignatureTop" value="4" min="1" max="16" style="width: 60px;">
+                        <span>/</span>
+                        <select id="timeSignatureBottom" style="width: 80px;">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="4" selected>4</option>
+                            <option value="8">8</option>
+                            <option value="16">16</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="convert-btn" onclick="convertBpmToMs()">Convert</button>
+            </div>
+            <div id="bpmResult" class="result" style="display: none;"></div>
+            <div id="noteValues" class="note-values"></div>
+        </div>
+
+        <!-- Milliseconds to BPM -->
+        <div class="calculator-section">
+            <div class="section-title">Milliseconds → BPM</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="milliseconds">Milliseconds</label>
+                    <input type="number" id="milliseconds" value="500" min="1">
+                </div>
+                <div class="input-field">
+                    <label for="noteValue">Note Value</label>
+                    <select id="noteValue">
+                        <option value="1">Whole Note</option>
+                        <option value="0.5">Half Note</option>
+                        <option value="0.25" selected>Quarter Note</option>
+                        <option value="0.125">Eighth Note</option>
+                        <option value="0.0625">Sixteenth Note</option>
+                        <option value="0.03125">Thirty-second Note</option>
+                    </select>
+                </div>
+                <button class="convert-btn" onclick="convertMsToBpm()">Convert</button>
+            </div>
+            <div id="msResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Tap Tempo -->
+        <div class="calculator-section">
+            <div class="section-title">Tap Tempo</div>
+            <div class="tap-tempo">
+                <button class="tap-btn" onclick="tapTempo()">TAP</button>
+                <button class="convert-btn" onclick="resetTap()" style="margin-left: 10px;">Reset</button>
+                <div id="tapResult" class="tap-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tap tempo variables
+        let tapTimes = [];
+        let maxTaps = 8;
+
+        function convertBpmToMs() {
+            const bpm = parseFloat(document.getElementById('bpm').value);
+            const timeSignatureTop = parseInt(document.getElementById('timeSignatureTop').value);
+            const timeSignatureBottom = parseInt(document.getElementById('timeSignatureBottom').value);
+            
+            if (!bpm || bpm <= 0) {
+                alert('Please enter a valid BPM value');
+                return;
+            }
+            
+            // Calculate milliseconds per beat based on time signature
+            const beatsPerMinute = bpm;
+            const millisecondsPerMinute = 60000;
+            const quarterNoteDuration = millisecondsPerMinute / beatsPerMinute;
+            
+            // Adjust for different time signature bottoms
+            const beatDuration = quarterNoteDuration * (4 / timeSignatureBottom);
+            const measureDuration = beatDuration * timeSignatureTop;
+            
+            // Display main result
+            const resultDiv = document.getElementById('bpmResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <strong>${bpm} BPM (${timeSignatureTop}/${timeSignatureBottom})</strong><br>
+                Beat: ${beatDuration.toFixed(2)} ms<br>
+                Measure: ${measureDuration.toFixed(2)} ms
+            `;
+            
+            // Calculate and display note values
+            displayNoteValues(quarterNoteDuration, timeSignatureBottom);
+        }
+        
+        function displayNoteValues(quarterNoteDuration, timeSignatureBottom) {
+            const noteValuesDiv = document.getElementById('noteValues');
+            
+            const noteTypes = [
+                { name: 'Whole Note', multiplier: 4 },
+                { name: 'Half Note', multiplier: 2 },
+                { name: 'Quarter Note', multiplier: 1 },
+                { name: 'Eighth Note', multiplier: 0.5 },
+                { name: 'Sixteenth Note', multiplier: 0.25 },
+                { name: 'Thirty-second Note', multiplier: 0.125 }
+            ];
+            
+            noteValuesDiv.innerHTML = noteTypes.map(note => {
+                const duration = quarterNoteDuration * note.multiplier;
+                return `
+                    <div class="note-value">
+                        <div class="note-name">${note.name}</div>
+                        <div class="note-time">${duration.toFixed(2)} ms</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function convertMsToBpm() {
+            const milliseconds = parseFloat(document.getElementById('milliseconds').value);
+            const noteValue = parseFloat(document.getElementById('noteValue').value);
+            
+            if (!milliseconds || milliseconds <= 0) {
+                alert('Please enter a valid milliseconds value');
+                return;
+            }
+            
+            // Convert to quarter note duration first
+            const quarterNoteDuration = milliseconds / noteValue;
+            const bpm = 60000 / quarterNoteDuration;
+            
+            const resultDiv = document.getElementById('msResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <strong>${milliseconds} ms</strong> = <strong>${bpm.toFixed(2)} BPM</strong><br>
+                (Based on ${document.getElementById('noteValue').options[document.getElementById('noteValue').selectedIndex].text})
+            `;
+        }
+        
+        function tapTempo() {
+            const now = Date.now();
+            tapTimes.push(now);
+            
+            // Keep only the last maxTaps
+            if (tapTimes.length > maxTaps) {
+                tapTimes.shift();
+            }
+            
+            if (tapTimes.length >= 2) {
+                // Calculate intervals
+                const intervals = [];
+                for (let i = 1; i < tapTimes.length; i++) {
+                    intervals.push(tapTimes[i] - tapTimes[i-1]);
+                }
+                
+                // Calculate average interval
+                const avgInterval = intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
+                const bpm = 60000 / avgInterval;
+                
+                document.getElementById('tapResult').innerHTML = `
+                    Taps: ${tapTimes.length} | BPM: ${bpm.toFixed(1)}
+                `;
+            } else {
+                document.getElementById('tapResult').innerHTML = `
+                    Taps: ${tapTimes.length} | Keep tapping...
+                `;
+            }
+        }
+        
+        function resetTap() {
+            tapTimes = [];
+            document.getElementById('tapResult').innerHTML = '';
+        }
+        
+        // Initialize with default conversion
+        convertBpmToMs();
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.code === 'Space') {
+                event.preventDefault();
+                tapTempo();
+            } else if (event.code === 'Escape') {
+                resetTap();
+            }
+        });
+        
+        // Auto-convert when inputs change
+        document.getElementById('bpm').addEventListener('input', convertBpmToMs);
+        document.getElementById('timeSignatureTop').addEventListener('input', convertBpmToMs);
+        document.getElementById('timeSignatureBottom').addEventListener('change', convertBpmToMs);
+        document.getElementById('milliseconds').addEventListener('input', convertMsToBpm);
+        document.getElementById('noteValue').addEventListener('change', convertMsToBpm);
+    </script>
+</body>
+</html>
